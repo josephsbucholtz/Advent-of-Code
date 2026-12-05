@@ -38,34 +38,32 @@ int main()
 
 
     // PART TWO
-    std::unordered_map<char, size_t> char_to_value
+    std::unordered_map<char, char> char_to_value
     {
-       {'r', 0},
-       {'v', 1},
-       {'b', 2},
-       {'g', 3},
-       {'y', 4},
-       {'o', 5}
+       {'r', 'a'},
+       {'v', 'b'},
+       {'b', 'c'},
+       {'g', 'd'},
+       {'y', 'e'},
+       {'o', 'f'}
     };
 
-    std::vector<int> program_sorted {};
-    std::vector<int> pattern_values {};
     for (int i {}; i < program.length(); ++i) 
     {
-        program_sorted.push_back(char_to_value[program[i]]);
+        program[i] = char_to_value[program[i]];
     }
-    for (char c : pattern)
+    for (char &c : pattern)
     {
-        pattern_values.push_back(char_to_value[c]);
+        c = char_to_value[c];
     }
 
-    std::sort(program_sorted.begin(), program_sorted.end());
+    std::sort(program.begin(), program.end());
 
     size_t distance_sorted {};
     pattern_it = 1;
-    for (size_t i {}; i < program_sorted.size(); ++i) 
+    for (size_t i {}; i < program.length(); ++i) 
     {
-        while (pattern_values[pattern_it] != program_sorted[i])
+        while (pattern[pattern_it] != program[i])
         {
             pattern_it = (pattern_it + 1) % pattern.length();
             distance_sorted++;
