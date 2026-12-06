@@ -26,10 +26,11 @@ public:
 
     }
 
-    std::pair<int, bool> calculate_function(const std::vector<std::string>& subset) const
+// ------------ PART ONE ---------------
+
+    int calculate_function(const std::vector<std::string>& subset) const
     {
         int answer { 0 };
-        bool overflow { false };
         
         for (const auto& button : subset)
         {
@@ -43,11 +44,6 @@ public:
                 
                 int a = answer;
                 a = answer * 10 + std::stoi(button.substr(1, 1));
-                if (a > 9999)
-                {
-                    overflow = true;
-                    break;
-                }
                 answer = a;
 
             }
@@ -61,13 +57,6 @@ public:
 
                 int b = std::stoi(button.substr(2, 2));
                 int a = answer;
-
-                if (a * b > 9999)
-                {
-                    overflow = true;
-                    break;
-                }
-
                 answer *= b;
             }
             
@@ -90,11 +79,6 @@ public:
 
                 std::string octal = stream.str();
                 int result = std::stoi(octal);
-                if (result > 9999)
-                {
-                    overflow = true;
-                    break;
-                }
                 answer = result;
             }
 
@@ -118,30 +102,23 @@ public:
 
                 std::replace(answer_str.begin(), answer_str.end(), og, change);
 
-                if (answer_str.size() > 4)
-                {
-                    overflow = true;
-                    break;
-                }
-
                 answer = std::stoi(answer_str);
             }
         }
 
-        return { answer, overflow};
+        return answer;
     }
 
     void dfs(std::vector<std::string>& subset)
     {
-        std::pair<int, bool> result { 0, false };
+        int result {};
         if (!subset.empty())
         {
             result = calculate_function(subset);
-
-            if (!result.second) distinct_values_.insert(result.first);
+            distinct_values_.insert(result);
         }
         
-        if (result.second || subset.size() >= 8)
+        if (subset.size() >= 3)
             return;
 
         for (const auto& button : buttons_)
@@ -152,6 +129,85 @@ public:
         }
     }
 
+
+    // ------------- PART TWO ----------------------
+
+    void solve2()
+    {
+        dfs2(0);
+
+        for (const auto& value : distinct_values_)
+        {
+            total_sum_ += value;
+        }
+    }
+
+    void dfs2(int value)
+    {
+        if (!seen_.insert(value).second)
+            return; 
+
+        distinct_values_.insert(value);
+
+        for (const auto& button : buttons_)
+        {
+            int next = apply_button(value, button);
+            dfs2(next);
+        }
+    }
+
+    int apply_button(int answer, const std::string& button)
+    {
+        if (button[2] == ']')
+        {
+            long long result =
+                static_cast<long long>(answer) * 10 +
+                std::stoi(button.substr(1, 1));
+
+            return result <= 9999 ? static_cast<int>(result) : answer;
+        }
+        else if (button[1] == '*')
+        {
+            int multiplier = std::stoi(button.substr(2));
+
+            long long result =
+                static_cast<long long>(answer) * multiplier;
+
+            return result <= 9999 ? static_cast<int>(result) : answer;
+        }
+        else if (button[1] == '/')
+        {
+            int divisor = std::stoi(button.substr(2));
+            return answer / divisor;
+        }
+        else if (button[1] == 'o')
+        {
+            std::ostringstream stream;
+            stream << std::oct << answer;
+
+            long long result = std::stoll(stream.str());
+
+            return result <= 9999 ? static_cast<int>(result) : answer;
+        }
+        else if (button[1] == 'b')
+        {
+            return answer / 10;
+        }
+        else 
+        {
+            char original = button[1];
+            char replacement = button[4];
+
+            std::string candidate = std::to_string(answer);
+
+            std::replace( candidate.begin(), candidate.end(), original, replacement);
+
+            if (candidate.size() <= 4)
+                return std::stoi(candidate);
+
+            return answer; 
+        }
+    }
 
     void solve() 
     {
@@ -173,7 +229,8 @@ public:
 private:
     std::unordered_set<int> distinct_values_ {};
     std::vector<std::string> buttons_ {};
-    int total_sum_ {};
+    std::unordered_set<int> seen_ {};
+    long long total_sum_ {};
 
 };
 
@@ -182,8 +239,10 @@ int main()
 {
     FancyMicrowave microwave;
 
-    microwave.solve();
+    // microwave.solve();
+    microwave.solve2();
 
+    // std::cout << "Total sum: " << microwave.getTotalSum() << std::endl;
     std::cout << "Total sum: " << microwave.getTotalSum() << std::endl;
 
     return 0;
