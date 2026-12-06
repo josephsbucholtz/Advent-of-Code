@@ -26,72 +26,57 @@ public:
 
     }
 
-    bool check_instruction(const std::string& instruction, const std::string& barcode) const
+    bool fits(std::string& instruction, size_t length, const std::string& barcode) const
     {
-        if (instruction.empty())
-        {
+        if (length == 0 || domain_.empty())
             return false;
-        }
 
-        auto it = 0;
-        for (size_t i {}; i < barcode.length(); ++i)
+        std::vector<char> assigned(length, '\0');
+
+        for (std::size_t i = 0; i < barcode.size(); ++i)
         {
             if (barcode[i] == '?')
-            {
-                it = (it + 1) % instruction.length();
                 continue;
-            }
 
-            if (instruction[it] != barcode[i])
+            std::size_t slot = i % length;
+
+            if (assigned[slot] != '\0' &&
+                assigned[slot] != barcode[i])
             {
                 return false;
             }
 
-            it = (it + 1) % instruction.length();
+            assigned[slot] = barcode[i];
+        }
+
+        // Choose any domain character for unconstrained slots.
+        instruction.resize(length);
+
+        for (std::size_t i = 0; i < length; ++i)
+        {
+            instruction[i] =
+                assigned[i] != '\0' ? assigned[i] : domain_[0];
         }
 
         return true;
-    }
-
-
-    bool dfs(int index, const std::string& barcode, std::string& instruction) 
-    {
-        if (index >= barcode.length())
-        {
-            return true;
-        }
-        if (check_instruction(instruction, barcode))
-        {
-            return true;
-        }
-
-        if (barcode[index] == '?')
-        {
-            for (char c : domain_)
-            {
-                instruction.push_back(c);
-                return dfs(index + 1, barcode, instruction);
-            }
-        }
-        
-        instruction.push_back(barcode[index]);
-        return dfs(index + 1, barcode, instruction);
     }
 
     void solve()
     {
         for (const auto& barcode : barcodes_)
         {
-
             std::string instruction {};
-            int result {INT_MAX};
-            if (dfs(0, barcode, instruction))
+
+            for (size_t i {1}; i <= barcode.length(); ++i)
             {
-                result = std::min(result, static_cast<int>(instruction.length()));
+                if (fits(instruction, i, barcode))
+                {
+                    break;
+                }
             }
 
-            std::cout << "Result: " << result << std::endl;
-            total_instructions_ += result;
+            total_instructions_ += static_cast<int>(instruction.size());
+
         }
     }
 
