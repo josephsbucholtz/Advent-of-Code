@@ -25,16 +25,6 @@ public:
 
         process_input();
 
-
-        for (const auto& [key, values] : graph_)
-        {
-            std::cout << key << ": ";
-            for (int value : values)
-            {
-                std::cout << value << " ";
-            }
-            std::cout << std::endl;
-        }
     }
 
     void process_input()
@@ -92,12 +82,28 @@ public:
 
     }
 
-
     void solve()
     {
         square_length_ = std::sqrt(graph_.size());
+
+        int mid = std::ceil(square_length_ / 2.0);
+
+
+        std::cout << "Mid: " << mid << std::endl;
     }
 
+    void printGraph()
+    {
+        for (const auto& [key, values] : graph_)
+        {
+            std::cout << key << ": ";
+            for (int value : values)
+            {
+                std::cout << value << " ";
+            }
+            std::cout << std::endl;
+        }
+    }
 
 private:
     std::vector<std::string> input_connections_ {};
