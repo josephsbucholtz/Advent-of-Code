@@ -4,7 +4,10 @@
 #include <fstream>
 #include <unordered_map>
 #include <unordered_set>
-#include <cmath>
+#include <queue>
+#include <algorithm>
+#include <stdexcept>
+#include <limits>
 
 class LightSystem
 {
@@ -13,8 +16,8 @@ public:
     {
         // READ INPUT FROM FILE
         std::string input {};
-        std::ifstream file("test.txt");
-        // std::ifstream file("input.txt");
+        // std::ifstream file("test.txt");
+        std::ifstream file("input.txt");
         if (file.is_open())
         {
             while (std::getline(file, input))
@@ -82,13 +85,81 @@ public:
 
     }
 
+
+    int find_middle()
+    {
+        const int node_count = static_cast<int>(graph_.size());
+        int side = 0;
+        while (side * side < node_count)
+        {
+            ++side;
+        }
+
+        if (side * side != node_count)
+        {
+            throw std::runtime_error("Graph is not a square");
+        }
+
+        int middle = -1;
+        int smallest_eccentricity = std::numeric_limits<int>::max();
+
+        for (const auto& [source, unused] : graph_)
+        {
+            std::unordered_map<int, int> distance;
+            std::queue<int> queue;
+
+            distance[source] = 0;
+            queue.push(source);
+
+            while (!queue.empty())
+            {
+                const int current = queue.front();
+                queue.pop();
+
+                for (const int neighbor : graph_.at(current))
+                {
+                    if (distance.find(neighbor) ==
+                        distance.end())
+                    {
+                        distance[neighbor] =
+                            distance[current] + 1;
+
+                        queue.push(neighbor);
+                    }
+                }
+            }
+
+            if (distance.size() != graph_.size())
+            {
+                throw std::runtime_error(
+                    "Graph is disconnected"
+                );
+            }
+
+            int eccentricity = 0;
+
+            for (const auto& [node, node_distance] : distance)
+            {
+                eccentricity =
+                    std::max(eccentricity, node_distance);
+            }
+
+            if (eccentricity < smallest_eccentricity ||
+                (eccentricity == smallest_eccentricity && source < middle))
+            {
+                smallest_eccentricity = eccentricity;
+                middle = source;
+            }
+        }
+
+        return middle;
+    }
+
     void solve()
     {
-        square_length_ = std::sqrt(graph_.size());
+        int mid = find_middle();
 
-        int mid = std::ceil(square_length_ / 2.0);
-
-
+        printGraph();
         std::cout << "Mid: " << mid << std::endl;
     }
 
@@ -97,7 +168,7 @@ public:
         for (const auto& [key, values] : graph_)
         {
             std::cout << key << ": ";
-            for (int value : values)
+            for (const int value : values)
             {
                 std::cout << value << " ";
             }
@@ -108,7 +179,6 @@ public:
 private:
     std::vector<std::string> input_connections_ {};
     std::unordered_map<int, std::unordered_set<int>> graph_ {};
-    int square_length_ {};
     
 };
 
