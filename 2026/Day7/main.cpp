@@ -11,7 +11,7 @@
 #include <queue>
 
 using ID = std::string;
-using Point = std::pair<int, int>;
+using Point = std::pair<double, double>;
 
 class ShovelMap
 {
@@ -20,8 +20,8 @@ public:
     {
         // READ INPUT FROM FILE
         std::string line {};
-        std::ifstream file("test.txt");
-        // std::ifstream file("input.txt");
+        // std::ifstream file("test.txt");
+        std::ifstream file("input.txt");
         if (file.is_open())
         {
             while (std::getline(file, line))
@@ -30,8 +30,7 @@ public:
             }
         }
 
-        pruneGraph();
-
+        // pruneGraph();
     }
 
     void processLine(const std::string& line)
@@ -67,7 +66,7 @@ public:
                 }
                 str_point2 = point.substr(anchor, it - anchor);
 
-                Point point1 {std::stoi(str_point1), std::stoi(str_point2)};
+                Point point1 {std::stod(str_point1), std::stod(str_point2)};
 
                 m_graph[tokens.at(0)] = {point1, ""};
                 break;
@@ -94,7 +93,7 @@ public:
                 str_diff2 = difference.substr(anchor, it - anchor);
 
 
-                Point diff {std::stoi(str_diff1), std::stoi(str_diff2)};
+                Point diff {std::stod(str_diff1), std::stod(str_diff2)};
 
                 m_graph[tokens.at(0)] = {diff, tokens.at(4)};
                 break;
@@ -103,13 +102,16 @@ public:
             case 6:
             {
                 std::string pair { tokens.at(3) + " " + tokens.at(5) };
-                m_graph[tokens.at(0)] = {Point{0.5, 0.5}, pair};
+                m_graph[tokens.at(0)] = {Point{0.0, 0.0}, pair};
                 break;
             }
             
             default:
                 throw std::invalid_argument("Invalid number of tokens in line: " + line);
         }
+
+        m_useful.insert(tokens.at(0));
+
     }
 
 
@@ -182,82 +184,88 @@ public:
 
     void solve()
     {
-        auto it { m_useful.begin() };
+        auto it { m_graph.begin() };
+        size_t usefulCount { m_useful.size() };
 
-        while (m_useful.size() > 0)
+        std::vector<std::string> neighbors;
+
+        while (m_processed.size() < usefulCount && 
+        m_graph.at("SHOVEL").second != ""
+        )
         {
-            ID current = *it;
-            std::string& neighbor { m_graph.at(current).second };
-
-            if (m_processed.find(current) != m_processed.end())
+            if (m_processed.find(it->first) == m_processed.end())
             {
-                it = m_useful.erase(it);
-            }
-            
-            if (neighbor == "")
-            {
-                m_processed.insert(current);
-                it = m_useful.erase(it);
-            }
+                std::istringstream stream{};
+                stream.str(it->second.second);
 
-            std::istringstream stream(neighbor);
-            std::vector<std::string> neighbors;
-
-            std::string nei;
-            while (stream >> nei) {
-                neighbors.push_back(nei);
-            }
-
-            // PROCESS CURR NODE IF 2 NEI ARE PROCESSED (BETWEEN PART)
-            if (neighbor.size() == 2)
-            {
-                if (m_graph.at(neighbors.at(0)).second == "" && m_graph.at(neighbors.at(1)).second == "")
-                {
-                    int x1 { m_graph.at(neighbors.at(0)).first.first };
-                    int y1 { m_graph.at(neighbors.at(0)).first.second };
-                    int x2 { m_graph.at(neighbors.at(1)).first.first };
-                    int y2 { m_graph.at(neighbors.at(1)).first.second };
-
-                    m_graph.at(current).first.first = (x1 + x2) / 2;
-                    m_graph.at(current).first.second = (y1 + y2) / 2;
-
-                    m_graph.at(current).second = "";
-                    m_processed.insert(current);
-                    it = m_useful.erase(it);
+                std::string nei;
+                while (stream >> nei) {
+                    neighbors.push_back(nei);
                 }
 
-            } 
-            
-            // PROCESS CURR NODE IF NEI IS PROCESSED (ADD)
-            else if (neighbor.size() == 1) {
-                if (m_graph.at(neighbors.at(0)).second == "")
+                if (neighbors.empty())
                 {
-                    int x1 { m_graph.at(neighbors.at(0)).first.first };
-                    int y1 { m_graph.at(neighbors.at(0)).first.second };
-
-                    m_graph.at(current).first.first += x1;
-                    m_graph.at(current).first.second += y1;
-
-                    m_graph.at(current).second = "";
-                    m_processed.insert(current);
-                    it = m_useful.erase(it);
+                    m_processed.insert(it->first);
                 }
+
+                if (neighbors.size() == 1)
+                {
+                    if (m_graph.find(neighbors.at(0)) == m_graph.end())
+                    {
+                        m_processed.insert(it->first);
+                    }
+
+                    if (m_processed.find(neighbors.at(0)) != m_processed.end())
+                    {
+                        double x1 { m_graph.at(neighbors.at(0)).first.first };
+                        double y1 { m_graph.at(neighbors.at(0)).first.second };
+
+                        m_graph.at(it->first).first.first += x1;
+                        m_graph.at(it->first).first.second += y1;
+
+                        m_graph.at(it->first).second = "";
+                        m_processed.insert(it->first);
+                    }
+
+                }
+
+                if (neighbors.size() == 2)
+                {
+                    if (m_graph.find(neighbors.at(0)) == m_graph.end() && m_graph.find(neighbors.at(1)) == m_graph.end())
+                    {
+                        m_processed.insert(it->first);
+                    }
+
+                    if (m_processed.find(neighbors.at(0)) != m_processed.end() && m_processed.find(neighbors.at(1)) != m_processed.end())
+                    {
+                        double x1 { m_graph.at(neighbors.at(0)).first.first };
+                        double y1 { m_graph.at(neighbors.at(0)).first.second };
+                        double x2 { m_graph.at(neighbors.at(1)).first.first };
+                        double y2 { m_graph.at(neighbors.at(1)).first.second };
+
+                        m_graph.at(it->first).first.first = (x1 + x2) / 2.0;
+                        m_graph.at(it->first).first.second = (y1 + y2) / 2.0;
+
+                        m_graph.at(it->first).second = "";
+                        m_processed.insert(it->first);
+                    }
+                }
+
             }
-            else{
-                ++it;
-            }
+
 
             neighbors.clear();
-            stream.clear();
 
-            // LOOP BACK TO BEGINNING UNTIL ALL NODES ARE PROCESSED
-            if (it == m_useful.end())
+            ++it;
+
+            if (it == m_graph.end() )
             {
-                it = m_useful.begin();
+                it = m_graph.begin();
             }
-        }
-    }
 
+        }
+
+    }
 
     void printGraph()
     {
@@ -280,6 +288,15 @@ public:
         return m_useful.size();
     }
 
+    void printSolve()
+    {
+        std::cout << "SHOVEL: "  << m_graph["SHOVEL"].first.first << ", " << m_graph["SHOVEL"].first.second << std::endl;
+        std::cout << "X: "  << m_graph["X"].first.first << ", " << m_graph["X"].first.second << std::endl;
+        std::cout << m_graph["X"].second << std::endl;
+        std::cout << m_graph.at("QTVQCJ").first.first << ", " << m_graph.at("QTVQCJ").first.second << std::endl;
+        std::cout << m_graph.at("QTVQCJ").second << std::endl;
+    }
+
 
 private:
 
@@ -292,9 +309,15 @@ int main()
 {
     ShovelMap shovelMap;
 
-    shovelMap.solve();
+    // std::cout << "Original Graph:" << std::endl;
+    // shovelMap.printGraph(); 
 
-    shovelMap.printGraph();
+    shovelMap.solve();
+    shovelMap.printSolve();
+
+
+    // std::cout << "Result: " << std::endl;
+    // shovelMap.printGraph();
 
     return 0;
 }
