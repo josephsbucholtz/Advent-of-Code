@@ -32,7 +32,6 @@ public:
 
         pruneGraph();
 
-        printGraph();
     }
 
     void processLine(const std::string& line)
@@ -183,7 +182,80 @@ public:
 
     void solve()
     {
-        return;
+        auto it { m_useful.begin() };
+
+        while (m_useful.size() > 0)
+        {
+            ID current = *it;
+            std::string& neighbor { m_graph.at(current).second };
+
+            if (m_processed.find(current) != m_processed.end())
+            {
+                it = m_useful.erase(it);
+            }
+            
+            if (neighbor == "")
+            {
+                m_processed.insert(current);
+                it = m_useful.erase(it);
+            }
+
+            std::istringstream stream(neighbor);
+            std::vector<std::string> neighbors;
+
+            std::string nei;
+            while (stream >> nei) {
+                neighbors.push_back(nei);
+            }
+
+            // PROCESS CURR NODE IF 2 NEI ARE PROCESSED (BETWEEN PART)
+            if (neighbor.size() == 2)
+            {
+                if (m_graph.at(neighbors.at(0)).second == "" && m_graph.at(neighbors.at(1)).second == "")
+                {
+                    int x1 { m_graph.at(neighbors.at(0)).first.first };
+                    int y1 { m_graph.at(neighbors.at(0)).first.second };
+                    int x2 { m_graph.at(neighbors.at(1)).first.first };
+                    int y2 { m_graph.at(neighbors.at(1)).first.second };
+
+                    m_graph.at(current).first.first = (x1 + x2) / 2;
+                    m_graph.at(current).first.second = (y1 + y2) / 2;
+
+                    m_graph.at(current).second = "";
+                    m_processed.insert(current);
+                    it = m_useful.erase(it);
+                }
+
+            } 
+            
+            // PROCESS CURR NODE IF NEI IS PROCESSED (ADD)
+            else if (neighbor.size() == 1) {
+                if (m_graph.at(neighbors.at(0)).second == "")
+                {
+                    int x1 { m_graph.at(neighbors.at(0)).first.first };
+                    int y1 { m_graph.at(neighbors.at(0)).first.second };
+
+                    m_graph.at(current).first.first += x1;
+                    m_graph.at(current).first.second += y1;
+
+                    m_graph.at(current).second = "";
+                    m_processed.insert(current);
+                    it = m_useful.erase(it);
+                }
+            }
+            else{
+                ++it;
+            }
+
+            neighbors.clear();
+            stream.clear();
+
+            // LOOP BACK TO BEGINNING UNTIL ALL NODES ARE PROCESSED
+            if (it == m_useful.end())
+            {
+                it = m_useful.begin();
+            }
+        }
     }
 
 
@@ -203,17 +275,26 @@ public:
         }
     }
 
+    size_t usefulSize() const
+    {
+        return m_useful.size();
+    }
+
+
 private:
 
     std::unordered_map<ID, std::pair<Point, ID>> m_graph {};
     std::unordered_set<ID> m_useful {};
-
+    std::unordered_set<ID> m_processed {};
 };
 
 int main() 
 {
     ShovelMap shovelMap;
 
+    shovelMap.solve();
+
+    shovelMap.printGraph();
 
     return 0;
 }
