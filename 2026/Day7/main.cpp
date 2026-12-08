@@ -7,6 +7,8 @@
 #include <stdexcept>
 #include <algorithm>
 #include <sstream>
+#include <unordered_set>
+#include <queue>
 
 using ID = std::string;
 using Point = std::pair<int, int>;
@@ -101,7 +103,7 @@ public:
 
             case 6:
             {
-                std::string pair { " " + tokens.at(3) + "-" + tokens.at(5) };
+                std::string pair { tokens.at(3) + " " + tokens.at(5) };
                 m_graph[tokens.at(0)] = {Point{0.5, 0.5}, pair};
                 break;
             }
@@ -115,7 +117,67 @@ public:
     void pruneGraph()
     {
         auto start { m_graph.at("SHOVEL")};
+        
+        std::istringstream stream(start.second);
+        std::vector<std::string> neighbors;
 
+        std::string nei;
+        while (stream >> nei) {
+            neighbors.push_back(nei);
+        }
+
+        stream.clear();
+
+        // BFS TO FIND ALL USEFUL NODES
+        std::queue<ID> queue;
+        queue.push(neighbors.at(0));
+        queue.push(neighbors.at(1));
+        m_useful.insert("SHOVEL");
+        m_useful.insert(neighbors.at(0));
+        m_useful.insert(neighbors.at(1));
+
+        neighbors.clear();
+
+        while (!queue.empty())
+        {
+            ID current = queue.front();
+            queue.pop();
+
+            auto it { m_graph.find(current) };
+
+            stream.str(it->second.second);
+
+            std::string nei;
+            while (stream >> nei) {
+                neighbors.push_back(nei);
+            }
+
+            for (const auto& nei : neighbors)
+            {
+                if (m_useful.find(nei) == m_useful.end())
+                {
+                    queue.push(nei);
+                    m_useful.insert(nei);
+                }
+            }
+
+            neighbors.clear();
+            stream.clear();
+        }
+
+
+        // PRUNE UNNECESSARY NODES FROM THE GRAPH
+        for (auto it = m_graph.begin(); it != m_graph.end();)
+        {
+            if (m_useful.find(it->first) == m_useful.end())
+            {
+                it = m_graph.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
+        }
 
     }
 
@@ -133,9 +195,18 @@ public:
         }
     }
 
+    void printUseful()
+    {
+        for (const auto& id : m_useful)
+        {
+            std::cout << id << std::endl;
+        }
+    }
+
 private:
 
     std::unordered_map<ID, std::pair<Point, ID>> m_graph {};
+    std::unordered_set<ID> m_useful {};
 
 };
 
@@ -143,8 +214,6 @@ int main()
 {
     ShovelMap shovelMap;
 
-    shovelMap.solve();
-    
 
     return 0;
 }
