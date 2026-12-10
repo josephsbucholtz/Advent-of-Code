@@ -8,8 +8,8 @@
 struct Input
 {
     std::string seed {};
-    size_t start {};
-    size_t length {};
+    long long start {};
+    int length {};
 };
 
 class WordPass
@@ -19,8 +19,8 @@ public:
     {
         // READ INPUT FROM FILE
         std::string line {};
-        // std::ifstream file("test.txt");
-        std::ifstream file("input.txt");
+        std::ifstream file("test.txt");
+        // std::ifstream file("input.txt");
         if (file.is_open())
         {
             while (std::getline(file, line))
@@ -62,12 +62,24 @@ public:
 
     void solve() 
     {
-        size_t threshold { input_.start + input_.length };
-        auto it_start { 0 };
-        auto it_end { 1 };
+        // PART ONE
+        long long threshold { input_.start + input_.length };
+        long long offset { 0 };
+
+        // PART TWO
+        // long long offset { 100000000000000 };
+        // long long threshold { input_.start + offset + input_.length };
+
+        long long it_start { 0 };
+        long long it_end { 1 };
 
         while (password_.size() < threshold)
         {
+            if (it_start + it_end >= threshold)
+            {
+                it_end = threshold - it_start;
+            }
+
             std::string segment { password_.substr(it_start, it_end) };
 
             std::reverse(segment.begin(), segment.end());
@@ -78,7 +90,7 @@ public:
             ++it_end;
         }
 
-        std::cout << password_.substr(input_.start - 1, input_.length) << std::endl;
+        std::cout << password_.substr(input_.start + offset - 1, input_.length) << std::endl;
     }
 
     Input getInput() const
@@ -101,7 +113,6 @@ int main()
     WordPass wordPass;
 
     wordPass.solve();
-
 
     return 0;
 }
