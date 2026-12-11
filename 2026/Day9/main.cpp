@@ -2,7 +2,6 @@
 #include <fstream>
 #include <vector>
 #include <sstream>
-#include <algorithm>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -30,10 +29,10 @@ public:
         COLS = m_board.at(0).size();
 
         // PRINT BOARD
-        printBoard();
+        // printBoard();
     }
 
-    bool deduced_trace(size_t row, size_t col)
+    bool deduced_trace(int row, int col)
     {
         std::unordered_set<char> domain {'|', '-', 'F', '7', 'L', 'J'};
 
@@ -149,16 +148,38 @@ public:
                             changed = true;
                         }
                     }
-
                 }
             }
         }
     }
 
-
     void solveCost()
     {
+        for (size_t i {}; i < ROWS; ++i)
+        {
+            for (size_t j {}; j < COLS; ++j)
+            {
+                if (m_board[i][j] == '.' || m_board[i][j] == '#')
+                {
+                    continue;
+                }
 
+                total_cost += calculateTileCost(i, j);
+            }
+        }
+
+    }
+
+    long long calculateTileCost(size_t row, size_t col)
+    {
+        /*
+        tile_cost = base * position factor 
+        position factor = 1 + row + 1000 * col
+        */
+        const char tile = m_board[row][col];
+        const long long base { m_base_cost.at(tile) };
+        
+        return base * (1 + static_cast<long long>(row) + 1000 * static_cast<long long>(col));
     }
 
     void printBoard()
@@ -169,11 +190,17 @@ public:
         }
     }
 
+    long long getTotalCost() const
+    {
+        return total_cost;
+    }
+
 private:
     std::vector<std::string> m_board {};
+    long long total_cost {};
     size_t ROWS {};
     size_t COLS {};
-    std::unordered_map<char, int> m_base_cost {
+    std::unordered_map<char, long long> m_base_cost {
         {'|', 2},
         {'-', 3},
         {'F', 5},
@@ -188,10 +215,9 @@ int main()
     MotherBoard mb;
 
     mb.solveBoard();
-    // mb.solveCost();
-    
-    std::cout << "Solved Board" << std::endl;
+    mb.solveCost();
     mb.printBoard();
+    std::cout << "Total Cost: " << mb.getTotalCost() << std::endl;
     return 0;
 
 }
