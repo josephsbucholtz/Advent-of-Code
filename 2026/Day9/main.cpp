@@ -38,10 +38,15 @@ public:
                     if (c != '.')
                     {
                         row.push_back({c, Type::Fixed});
+                        if (c != '#')
+                        {
+                            RANGE += 1;
+                        }
                     }
                     else
                     {
                         row.push_back({c, Type::Mutable});
+                        RANGE += 1;
                     }
                 }
 
@@ -59,9 +64,6 @@ public:
     bool deduced_trace(int row, int col)
     {
         std::unordered_set<char> domain {'|', '-', 'F', '7', 'L', 'J'};
-
-        // DIRECTIONS: up, down, left, right
-        std::vector<std::vector<int>> DIRECTIONS {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
 
         // PRUNE DOMAINS BASED ON NEIGHBORS
@@ -178,6 +180,33 @@ public:
         }
     }
 
+
+    void completeBoard()
+    {
+        backtrack(0, 0, {});
+    }
+
+    bool backtrack(size_t row, size_t col, std::unordered_set<std::pair<size_t, size_t>> visited)
+    {
+        if (row >= ROWS || row < 0 || col >= COLS || col < 0 || visited.find({row, col}) != visited.end())
+        {
+            return false;
+        }
+
+        if (visited.size() == RANGE)
+        {
+            return true;
+        }
+
+
+        for (const auto& dir : DIRECTIONS)
+        {
+
+        }
+
+        return false;
+    }
+
     void solveCost()
     {
         for (size_t i {}; i < ROWS; ++i)
@@ -229,6 +258,7 @@ private:
     long long total_cost {};
     size_t ROWS {};
     size_t COLS {};
+    int RANGE {};
     std::unordered_map<char, long long> m_base_cost {
         {'|', 2},
         {'-', 3},
@@ -237,6 +267,9 @@ private:
         {'L', 11},
         {'J', 13}
     };
+
+    // DIRECTIONS: up, down, left, right
+    std::vector<std::vector<int>> DIRECTIONS {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 };
 
 int main() 
