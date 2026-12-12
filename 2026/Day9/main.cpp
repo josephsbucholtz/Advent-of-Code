@@ -5,6 +5,17 @@
 #include <unordered_map>
 #include <unordered_set>
 
+enum class Type
+{
+    Mutable,
+    Fixed
+};
+
+struct Cell 
+{
+    char value {};
+    Type type {};
+};
 
 
 class MotherBoard
@@ -21,7 +32,20 @@ public:
         {
             while (std::getline(file, line))
             {
-                m_board.push_back(line);
+                std::vector<Cell> row {};
+                for (char c : line)
+                {
+                    if (c != '.')
+                    {
+                        row.push_back({c, Type::Fixed});
+                    }
+                    else
+                    {
+                        row.push_back({c, Type::Mutable});
+                    }
+                }
+
+                m_board.push_back(row);
             }
         }
 
@@ -50,7 +74,7 @@ public:
             } 
             else
             {
-                neighbor = m_board[row + dir[0]][col + dir[1]];
+                neighbor = m_board[row + dir[0]][col + dir[1]].value;
             }
 
             if (dir[0] == -1 && dir[1] == 0) // up
@@ -122,7 +146,8 @@ public:
 
         if (domain.size() == 1)
         {
-            m_board[row][col] = *domain.begin();
+            m_board[row][col].value = *domain.begin();
+            m_board[row][col].type = Type::Fixed;
             return true;
         }
 
@@ -141,7 +166,7 @@ public:
             {
                 for (size_t j {}; j < COLS; ++j)
                 {
-                    if (m_board[i][j] == '.')
+                    if (m_board[i][j].value == '.')
                     {
                         if (deduced_trace(i, j))
                         {
@@ -159,7 +184,7 @@ public:
         {
             for (size_t j {}; j < COLS; ++j)
             {
-                if (m_board[i][j] == '.' || m_board[i][j] == '#')
+                if (m_board[i][j].value == '.' || m_board[i][j].value == '#')
                 {
                     continue;
                 }
@@ -176,7 +201,7 @@ public:
         tile_cost = base * position factor 
         position factor = 1 + row + 1000 * col
         */
-        const char tile = m_board[row][col];
+        const char tile = m_board[row][col].value;
         const long long base { m_base_cost.at(tile) };
         
         return base * (1 + static_cast<long long>(row) + 1000 * static_cast<long long>(col));
@@ -186,7 +211,11 @@ public:
     {
         for (const auto& row : m_board)
         {
-            std::cout << row << std::endl;
+            for (const auto& cell : row)
+            {
+                std::cout << cell.value;
+            }
+            std::cout << std::endl;
         }
     }
 
@@ -196,7 +225,7 @@ public:
     }
 
 private:
-    std::vector<std::string> m_board {};
+    std::vector<std::vector<Cell>> m_board {};
     long long total_cost {};
     size_t ROWS {};
     size_t COLS {};
