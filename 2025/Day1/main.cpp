@@ -14,8 +14,8 @@ public:
     {
         // READ INPUT FROM FILE
         std::string line {};
-        // std::ifstream file("sample.txt");
-        std::ifstream file("input.txt");
+        std::ifstream file("sample.txt");
+        // std::ifstream file("input.txt");
 
         Rotation rotation {};
         while (std::getline(file, line))
@@ -26,7 +26,6 @@ public:
         }
     }
 
-
     void solve() 
     {
         int dial { 50 };
@@ -35,19 +34,18 @@ public:
         {
             if (rotation.first == 'L')
             {
+
                 dial = (dial - rotation.second + 100) % 100;
             }
 
             if (rotation.first == 'R')
             {
+
                 dial = (dial + rotation.second) % 100;
             }
 
-
             if (dial == 0)
-            {
-                ++passcode_;
-            }
+                passcode_++;
         }
     }
 
