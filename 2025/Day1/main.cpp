@@ -14,8 +14,8 @@ public:
     {
         // READ INPUT FROM FILE
         std::string line {};
-        std::ifstream file("sample.txt");
-        // std::ifstream file("input.txt");
+        std::ifstream file("input.txt");
+        // std::ifstream file("sample.txt");
 
         Rotation rotation {};
         while (std::getline(file, line))
@@ -24,6 +24,25 @@ public:
             rotation.second = std::stoi(line.substr(1));
             rotations_.push_back(rotation);
         }
+    }
+
+    void solvePartTwo()
+    {
+        int dial { 50 };
+
+        for (const auto& rotation : rotations_)
+        {
+            const int direction = rotation.first == 'L' ? -1 : 1;
+
+            for (int click = 0; click < rotation.second; ++click)
+            {
+                dial = (dial + direction + 100) % 100;
+
+                if (dial == 0)
+                    ++passcode_;
+            }
+        }
+
     }
 
     void solve() 
@@ -73,7 +92,7 @@ int main()
     Dial dial;
     // dial.printRotations();
 
-    dial.solve();
+    dial.solvePartTwo();
     dial.printPasscode();
 
     return 0;
