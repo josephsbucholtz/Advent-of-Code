@@ -29,6 +29,9 @@ public:
         }
     }
 
+// ---------------------- PART ONE ----------------------
+
+
     void calculateLargestJoltage(const std::vector<int>& bank)
     {
         auto left { 0 };
@@ -57,11 +60,26 @@ public:
         total_joltage += joltage;
     }
 
-    void solve()
+    void solvePartOne()
     {
         for (const auto& bank : banks_)
         {
             calculateLargestJoltage(bank);
+        }
+    }
+
+// ---------------------- PART TWO ----------------------
+
+    void calculateTwelveDigitJoltage(const std::vector<int>& bank)
+    {
+
+    }
+
+    void solvePartTwo()
+    {
+        for (const auto& bank : banks_)
+        {
+            calculateTwelveDigitJoltage(bank);
         }
     }
 
@@ -74,7 +92,8 @@ int main()
 {
     Banks banks;
 
-    banks.solve();
+    banks.solvePartOne();
+    banks.solvePartTwo();
 
     std::cout << "Total Joltage: " << banks.total_joltage << std::endl;
 
