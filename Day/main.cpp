@@ -6,6 +6,30 @@
 #include <sstream>
 
 
+class Day
+{
+public:
+    Day()
+    {
+        std::string line {};
+        // std::ifstream file("input.txt");
+        std::ifstream file("sample.txt");
+        while (std::getline(file, line))
+        {
+
+        }
+    }
+
+
+    void solve()
+    {
+
+    }
+
+private:
+
+};
+
 
 int main()
 {
