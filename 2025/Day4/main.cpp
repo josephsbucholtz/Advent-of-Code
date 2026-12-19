@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <fstream>
 #include <sstream>
+#include <set>
 
 class Day4
 {
@@ -60,20 +61,36 @@ public:
 
     void solve()
     {
-        for (size_t i {}; i < ROWS; ++i)
+        bool still_accessible { true };
+        
+        while (still_accessible)
         {
-            for (size_t j {}; j < COLS; ++j)
+            still_accessible = false;
+
+            for (size_t i {}; i < ROWS; ++i)
             {
-                if (grid_[i][j] == '@') 
+                for (size_t j {}; j < COLS; ++j)
                 {
-                    if (is_accessible(i , j))
+                    if (grid_[i][j] == '@') 
                     {
-                        ++accessible_count;
+                        if (is_accessible(i , j))
+                        {
+                            ++accessible_count;
+                            still_accessible = true;
+                            accessible_cells_.insert({i, j});
+                        }
                     }
                 }
             }
-        }
 
+
+            for (const auto& [i, j] : accessible_cells_)
+            {
+                grid_[i][j] = '.';
+            }
+            accessible_cells_.clear();
+
+        }
     }
 
 private:
@@ -85,6 +102,7 @@ private:
         {0, -1}, {0, 1},
         {1, -1}, {1, 0}, {1, 1}
     };
+    std::set<std::pair<size_t, size_t>> accessible_cells_;
 };
 
 
