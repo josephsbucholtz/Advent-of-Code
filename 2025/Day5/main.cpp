@@ -17,8 +17,8 @@ public:
     Cafeteria()
     {
         std::string line {};
-        // std::ifstream file("input.txt");
-        std::ifstream file("sample.txt");
+        std::ifstream file("input.txt");
+        // std::ifstream file("sample.txt");
 
         bool flag  { false };
         while (std::getline(file, line))
@@ -71,11 +71,32 @@ public:
         }
     }
 
-    void considered_fresh()
+    void merge()
     {
+        std::sort(ranges_.begin(), ranges_.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+
+        std::vector<std::pair<long long, long long>> merged_ranges;
         for (const auto& range : ranges_)
         {
-            std::cout << "Processing range: " << range.first << " " << range.second << "\n";
+            if (merged_ranges.empty() || range.first > merged_ranges.back().second + 1)
+            {
+                merged_ranges.push_back(range);
+            }
+            else
+            {
+                merged_ranges.back().second = std::max(merged_ranges.back().second, range.second);
+            }
+        }
+
+        std::swap(ranges_, merged_ranges);
+    }
+
+    void considered_fresh()
+    {
+        merge();
+
+        for (const auto& range : ranges_)
+        {
             considered_fresh_ += (range.second - range.first + 1);
         }
     }
