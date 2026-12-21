@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <fstream>
 #include <sstream>
+#include <unordered_set>
 
 
 class Cafeteria
@@ -16,8 +17,8 @@ public:
     Cafeteria()
     {
         std::string line {};
-        std::ifstream file("input.txt");
-        // std::ifstream file("sample.txt");
+        // std::ifstream file("input.txt");
+        std::ifstream file("sample.txt");
 
         bool flag  { false };
         while (std::getline(file, line))
@@ -70,6 +71,15 @@ public:
         }
     }
 
+    void considered_fresh()
+    {
+        for (const auto& range : ranges_)
+        {
+            std::cout << "Processing range: " << range.first << " " << range.second << "\n";
+            considered_fresh_ += (range.second - range.first + 1);
+        }
+    }
+
     void printRanges() const
     {
         for (const auto& range : ranges_)
@@ -86,9 +96,15 @@ public:
         }
     }
 
+    long long considered_fresh_count() const
+    {
+        return considered_fresh_;
+    }
+
 private:
     std::vector<std::pair<long long, long long>> ranges_;
     std::vector<long long> ingredients_;
+    long long considered_fresh_ {};
 
 };
 
@@ -97,10 +113,12 @@ int main()
 {
     Cafeteria cafeteria;
 
-    cafeteria.solve();
-    cafeteria.printRanges();
-
+    // PART ONE
+    // cafeteria.solve();
+    // PART TWO
+    cafeteria.considered_fresh();
 
     std::cout << "Available ingredients: " << cafeteria.avaiable << "\n";
+    std::cout << "Considered fresh ingredients: " << cafeteria.considered_fresh_count() << "\n";
     return 0;
 }
