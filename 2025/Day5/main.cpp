@@ -9,15 +9,15 @@
 class Cafeteria
 {
 public:
-    long avaiable {};
+    long long avaiable {};
 
 public:
 
     Cafeteria()
     {
         std::string line {};
-        // std::ifstream file("input.txt");
-        std::ifstream file("sample.txt");
+        std::ifstream file("input.txt");
+        // std::ifstream file("sample.txt");
 
         bool flag  { false };
         while (std::getline(file, line))
@@ -30,7 +30,7 @@ public:
 
             if (flag)
             {
-                ingredients_.push_back(std::stol(line));
+                ingredients_.push_back(std::stoll(line));
             }
             else
             {
@@ -42,11 +42,11 @@ public:
     void processRange(const std::string& line)
     {
         std::istringstream iss(line);
-        long start {};
-        long end {};
+        long long start {};
+        long long end {};
         if (iss >> start >> end)
         {
-            std::pair<long, long> range(start, std::abs(end));
+            std::pair<long long, long long> range(start, std::abs(end));
             ranges_.push_back(range);
         }
 
@@ -55,8 +55,19 @@ public:
 
     void solve()
     {
+        for (const auto& ingredient : ingredients_)
+        {
 
+            for (const auto& range : ranges_)
+            {
+                if (ingredient >= range.first && ingredient <= range.second)
+                {
+                    avaiable++;
+                    break;
+                }
+            }
 
+        }
     }
 
     void printRanges() const
@@ -76,8 +87,8 @@ public:
     }
 
 private:
-    std::vector<std::pair<long, long>> ranges_;
-    std::vector<long> ingredients_;
+    std::vector<std::pair<long long, long long>> ranges_;
+    std::vector<long long> ingredients_;
 
 };
 
@@ -90,5 +101,6 @@ int main()
     cafeteria.printRanges();
 
 
+    std::cout << "Available ingredients: " << cafeteria.avaiable << "\n";
     return 0;
 }
