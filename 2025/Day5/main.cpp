@@ -56,6 +56,7 @@ public:
     void solve()
     {
 
+
     }
 
     void printRanges() const
