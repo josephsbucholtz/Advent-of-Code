@@ -6,10 +6,10 @@
 #include <sstream>
 
 
-class Cafeteria
+class Day
 {
 public:
-    Cafeteria()
+    Day()
     {
         std::string line {};
         // std::ifstream file("input.txt");
