@@ -49,6 +49,7 @@ public:
     }
 
 
+// ------------- PART ONE ----------------------------
     void solveP1()
     {
         for (size_t col {}; col < COLS; ++col)
@@ -79,6 +80,37 @@ public:
     }
 
 
+// ------------- PART TWO ----------------------------
+    void solveP2()
+    {
+        for (size_t col { COLS - 1 }; col >= 0; --col)
+        {
+            std::vector<long> exprs {};
+
+            for (size_t row {}; row < ROWS; ++row)
+            {
+                exprs.push_back(expressions_[row][col]);
+            }
+
+            long long total { cephalopodEvaluate(exprs, operators_[col]) };
+
+            grand_total += total;
+        }
+    }
+
+
+    long long cephalopodEvaluate(std::vector<long>& exprs, const char op)
+    {
+        long long evaluation {};
+        if (op == '*') evaluation = 1;
+
+
+        return evaluation;
+    }
+
+
+
+// ------------- HELPER FUNCTIONS ----------------------------
     void printExpressions()
     {
         for (const auto& expression : expressions_)
